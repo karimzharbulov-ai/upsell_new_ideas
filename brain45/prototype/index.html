@@ -470,10 +470,15 @@ body.is-app { height: 100%; overflow: hidden; }
 .pp .seg-tabs { display: flex; gap: .35rem; flex-wrap: wrap; }
 .pp .seg-tabs button { flex: 1 1 auto; min-height: 2.2rem; font-size: .8rem; }
 .pp .pp-note { background: var(--paper); border-radius: .7rem; padding: .6rem .7rem; }
+.pp .pp-head { position: sticky; top: -1rem; margin: -1rem -1rem 0; padding: .7rem .6rem .5rem 1rem; background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: .5rem; z-index: 1; border-radius: 1.2rem 1.2rem 0 0; }
+.pp .pp-x { flex: none; }
+.pp .pp-close { min-height: 2.6rem; font-size: .9rem; flex: none; }
+.pp-back { display: none; }
 @media (max-width: 919px) {
   .pp-btn { top: 42%; bottom: auto; right: 0; border-radius: 1rem 0 0 1rem; padding: .6rem .55rem; min-height: 2.8rem; font-size: 0; gap: 0; opacity: .92; }
   .pp-btn svg { width: 1.2rem; height: 1.2rem; }
   .pp { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .pp-back { display: block; position: fixed; inset: 0; z-index: 69; background: rgba(16, 42, 32, .35); }
 }
 
 .app-head .ah-t h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
@@ -600,17 +605,9 @@ h1.center { text-align: center; }
 .sale-note b { font-size: 2.1rem; font-weight: 700; }
 .sale-note small { font-size: 1.05rem; font-weight: 700; }
 .ribbon { position: absolute; top: .2rem; left: 50%; transform: translateX(-50%); background: var(--sale); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; padding: .3rem .9rem; border-radius: 2rem; z-index: 2; white-space: nowrap; }
-.fswitch { position: absolute; bottom: .4rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; background: #fff; border: 1px solid var(--line); border-radius: 2rem; padding: .4rem .45rem .4rem 1rem; font-family: var(--font-display); font-weight: 700; box-shadow: 0 10px 20px -16px rgba(0, 0, 0, .6); white-space: nowrap; z-index: 2; }
-.fswitch .sw { width: 3.2rem; height: 1.8rem; border-radius: 1rem; background: var(--line); position: relative; transition: background .35s ease; }
-.fswitch .sw i { position: absolute; top: .2rem; left: .2rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .35s cubic-bezier(.3, .7, .2, 1); }
-.fswitch .sw.on { background: var(--navy); }
-.fswitch .sw.on i { transform: translateX(1.4rem); }
-.toggle-hero .hero-m { margin-top: -1.8rem; }
-.toggle-hero .sale-note { top: 0; bottom: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  .notes-hero .snote { animation: note-in .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 90ms + 150ms); }
   .sale-note { animation: note-in .5s cubic-bezier(.2, .8, .2, 1) .7s both; }
-  @keyframes note-in { from { opacity: 0; transform: rotate(var(--r, -6deg)) translateY(-10px) scale(.9); } }
+  @keyframes note-in { from { opacity: 0; transform: rotate(-6deg) translateY(-10px) scale(.9); } }
   .clear-hero .snote.fly { animation: note-fly 1.1s cubic-bezier(.5, 0, .75, 0) both; animation-delay: calc(var(--i) * 170ms + 550ms); }
   @keyframes note-fly { 100% { opacity: 0; transform: translate(calc(var(--dx) * 70px), -60px) rotate(calc(var(--dx) * 25deg)); } }
 }
@@ -840,7 +837,6 @@ var STORE_KEY = 'sharply-proto-v7'; // v7: ad-led funnel, holiday code, cloud gu
 S.defaultState = function () {
   return {
     market: 'US',
-    ad: 'main',                  // which ad the person came from: main | memory | focus | caregiver
     scale: 1,
     view: 'funnel',
     step: 0,
@@ -1143,9 +1139,9 @@ S.copy = function (text, fallbackEl) {
   };
 })();
 
-/* ===== web funnel v7: the first screen repeats the ad the person clicked and asks the first question at once.
-   Then a few short questions about everyday memory and focus, a 5-word memory game, email and the plan.
-   11 screens, one idea per screen, nothing long to read. Ad angles: main, memory, focus, caregiver (#memory etc.). ===== */
+/* ===== web funnel v7: one funnel for every ad. The first screen gives the main promise, "Keep your brain in shape",
+   and asks the first question at once. Then a few short questions about everyday memory and focus, a 5-word memory game,
+   email and the plan. 11 screens, one idea per screen, nothing long to read. ===== */
 (function () {
   var h = S.h, T = function (en, de) { return S.T(en, de); };
   var A = function () {
@@ -1188,61 +1184,22 @@ S.copy = function (text, fallbackEl) {
   S.leverName = function (id) { var l = S.LEVERS[id]; return T(l.en, l.de); };
 
 
-  /* -------- ad angles: each landing repeats the headline, look and promise of one ad -------- */
-  var MEM_NOTES = [['Call mom', 'Mama anrufen'], ['Dentist Thu', 'Zahnarzt Do'], ['Where are my keys??', 'Wo sind meine Schl\u00fcssel??'],
-    ['Pay rent', 'Miete zahlen'], ['Why did I come in here?', 'Warum bin ich hier?'], ['Buy milk', 'Milch kaufen']];
-  var CARE_NOTES = [['Dad\'s pills', 'Papas Tabletten'], ['Pay bills', 'Rechnungen'], ['Kids pickup', 'Kinder abholen'],
-    ['Pharmacy', 'Apotheke'], ['Work call 9am', 'Call 9 Uhr'], ['Dad\'s dinner', 'Papas Essen']];
+  /* -------- landing: one funnel for every ad, with the main promise "Keep your brain in shape" -------- */
+  // everyday things on your mind: they fly off the cloud on the relief screen
+  var NOTES = [['Call mom', 'Mama anrufen'], ['Dentist Thu', 'Zahnarzt Do'], ['Where are my keys??', 'Wo sind meine Schl\u00fcssel??'],
+    ['Pay rent', 'Miete zahlen'], ['Why did I come in here?', 'Warum bin ich hier?']];
   var G = function (skill, goal) { return { skill: skill, goal: goal }; };
-  S.ANGLES = {
-    main: {
-      label: 'Keep your brain in shape', hero: 'sale', tag: ['Holiday brain sale', 'Feiertags-Sale'],
-      title: [['Keep your brain ', 'in shape'], ['Halten Sie Ihr Gehirn ', 'in Form']],
-      sub: ['Daily brain games for a sharper memory and a clearer head.', 'T\u00e4gliche Denkspiele f\u00fcr ein besseres Ged\u00e4chtnis und einen klaren Kopf.'],
-      q: ['What would you like to improve first?', 'Was m\u00f6chten Sie zuerst verbessern?'],
-      opts: [
-        { v: 'memory', t: ['Memory: names, lists, details', 'Ged\u00e4chtnis: Namen, Listen, Details'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'focus', t: ['Focus and concentration', 'Fokus und Konzentration'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'speed', t: ['Thinking faster', 'Schneller denken'], g: G('logic', 'speed'), ic: 'logic' },
-        { v: 'words', t: ['Finding the right word', 'Das richtige Wort finden'], g: G('words', 'names'), ic: 'words' }]
-    },
-    memory: {
-      label: 'Too much on your mind?', hero: 'notes', notes: MEM_NOTES,
-      title: [['Too much ', 'on your mind?'], ['Zu viel ', 'im Kopf?']],
-      sub: ['Clear your head and remember more, with a few minutes of brain games a day.', 'Kopf frei und mehr behalten, mit ein paar Minuten Denkspielen am Tag.'],
-      q: ['What slips your mind most often?', 'Was vergessen Sie am h\u00e4ufigsten?'],
-      opts: [
-        { v: 'names', t: ['Names and faces', 'Namen und Gesichter'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'things', t: ['Where I put my keys or glasses', 'Wo Schl\u00fcssel oder Brille liegen'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'room', t: ['Why I walked into a room', 'Warum ich in einen Raum gegangen bin'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'todo', t: ['Appointments and to-dos', 'Termine und Erledigungen'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'word', t: ['The word on the tip of my tongue', 'Das Wort, das mir auf der Zunge liegt'], g: G('words', 'names'), ic: 'words' }]
-    },
-    focus: {
-      label: 'Focus mode: on', hero: 'toggle',
-      title: [['Focus mode: ', 'on'], ['Fokus-Modus: ', 'an']],
-      sub: ['Calm, quick brain games that train your concentration.', 'Ruhige, kurze Denkspiele, die Ihre Konzentration trainieren.'],
-      q: ['When is it hardest to stay focused?', 'Wann f\u00e4llt Konzentration am schwersten?'],
-      opts: [
-        { v: 'reading', t: ['Reading a book or an article', 'Beim Lesen eines Buchs oder Artikels'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'talk', t: ['Long conversations or meetings', 'In langen Gespr\u00e4chen oder Meetings'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'phone', t: ['When my phone keeps buzzing', 'Wenn das Handy st\u00e4ndig summt'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'multi', t: ['Doing several things at once', 'Bei mehreren Dingen gleichzeitig'], g: G('logic', 'speed'), ic: 'logic' }]
-    },
-    caregiver: {
-      label: 'You remember everything for everyone', hero: 'notes', notes: CARE_NOTES,
-      title: [['You remember everything for everyone. ', 'Except yourself.'], ['Sie denken an alles f\u00fcr alle. ', 'Nur nicht an sich.']],
-      sub: ['10 minutes a day for a calmer, sharper mind.', '10 Minuten am Tag f\u00fcr einen ruhigeren, klareren Kopf.'],
-      q: ['Who do you keep track of things for?', 'F\u00fcr wen behalten Sie alles im Blick?'],
-      opts: [
-        { v: 'parents', t: ['My parents', 'Meine Eltern'], g: G('memory', 'names'), ic: 'family' },
-        { v: 'kids', t: ['My kids or grandkids', 'Kinder oder Enkel'], g: G('memory', 'names'), ic: 'family' },
-        { v: 'work', t: ['My team at work', 'Mein Team bei der Arbeit'], g: G('attention', 'focus'), ic: 'family' },
-        { v: 'all', t: ['All of the above', 'Alle zusammen'], g: G('memory', 'names'), ic: 'family' }]
-    }
+  var LANDING = {
+    tag: ['Holiday brain sale', 'Feiertags-Sale'],
+    title: [['Keep your brain ', 'in shape'], ['Halten Sie Ihr Gehirn ', 'in Form']],
+    sub: ['Daily brain games for a sharper memory and a clearer head.', 'T\u00e4gliche Denkspiele f\u00fcr ein besseres Ged\u00e4chtnis und einen klaren Kopf.'],
+    q: ['What would you like to improve first?', 'Was m\u00f6chten Sie zuerst verbessern?'],
+    opts: [
+      { v: 'memory', t: ['Memory: names, lists, details', 'Ged\u00e4chtnis: Namen, Listen, Details'], g: G('memory', 'names'), ic: 'memory' },
+      { v: 'focus', t: ['Focus and concentration', 'Fokus und Konzentration'], g: G('attention', 'focus'), ic: 'attention' },
+      { v: 'speed', t: ['Thinking faster', 'Schneller denken'], g: G('logic', 'speed'), ic: 'logic' },
+      { v: 'words', t: ['Finding the right word', 'Das richtige Wort finden'], g: G('words', 'names'), ic: 'words' }]
   };
-  S.angle = function () { return S.ANGLES[S.state.ad] ? S.state.ad : 'main'; };
-  function angle() { return S.ANGLES[S.angle()]; }
 
   /* -------- shared pieces -------- */
   function marked(before, mark, after) {
@@ -1320,24 +1277,12 @@ S.copy = function (text, fallbackEl) {
   function q(text, sub) { return [h('h1', { text: text }), sub ? h('p.q-sub', { text: sub }) : null]; }
   function cont(label, fn) { return h('button.btn.block.cta-in', { text: label || T('Continue', 'Weiter'), onclick: fn || next }); }
 
-  /* -------- hero art for the landing: the same picture idea as the ad -------- */
+  /* -------- hero art for the landing: the cloud with the holiday sale, as in the ads -------- */
   function saleNote() {
     return h('span.sale-note', h('b', { text: '\u221250%' }), h('small', { text: T('holiday price', 'Feiertagspreis') }));
   }
-  function heroArt(an) {
-    var m = S.mascot('hero-m');
-    if (an.hero === 'notes') {
-      var pos = [[0, 4, -8], [63, 0, 6], [0, 56, 5], [67, 36, -7], [31, -5, -2], [17, 82, 4]];
-      return h('div.hero.notes-hero', an.notes.map(function (n, i) {
-        return h('span.snote.c' + (i % 3), { style: 'left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;--r:' + pos[i][2] + 'deg;--i:' + i, text: L(n) });
-      }), m, saleNote());
-    }
-    if (an.hero === 'toggle') {
-      var sw = h('span.sw', { 'aria-hidden': 'true' }, h('i'));
-      S.later(function () { sw.classList.add('on'); }, S.reducedMotion() ? 0 : 650);
-      return h('div.hero.toggle-hero', m, h('div.fswitch', h('span', { text: T('Focus mode', 'Fokus-Modus') }), sw), saleNote());
-    }
-    return h('div.hero.sale-hero', h('span.ribbon', { text: L(an.tag) }), m, saleNote());
+  function heroArt() {
+    return h('div.hero.sale-hero', h('span.ribbon', { text: L(LANDING.tag) }), S.mascot('hero-m'), saleNote());
   }
 
   /* -------- word pools for the memory game -------- */
@@ -1356,20 +1301,20 @@ S.copy = function (text, fallbackEl) {
   /* -------- screens -------- */
   var screens = [];
 
-  // 0 landing = the ad + the first question (no "start the quiz" step)
+  // 0 landing = the main promise + the first question (no "start the quiz" step)
   screens.push(function () {
-    var an = angle(), a = A();
+    var an = LANDING, a = A();
     var title = L(an.title);
     S.currentSpeech = title.join('') + ' ' + L(an.sub) + ' ' + L(an.q);
     S.lastProgress = 0;
     return h('div.site', siteHeader({}), h('main.site-col.enter.landing',
-      heroArt(an),
+      heroArt(),
       h('h1.l-title', marked(title[0], title[1], '')),
       h('p.l-sub', { text: L(an.sub) }),
       h('div.fbody',
         h('h2.l-q', { text: L(an.q) }),
         single('first', a.first, an.opts.map(function (o) {
-          return { v: o.v, t: L(o.t), ic: o.ic === 'family' ? S.icons.family : S.skillIcons[o.ic], icStyle: o.ic === 'family' ? null : skillStyle(o.ic), g: o.g };
+          return { v: o.v, t: L(o.t), ic: S.skillIcons[o.ic], icStyle: skillStyle(o.ic), g: o.g };
         }), '', function (o) { a.goals = [o.g.skill]; a.goal = o.g.goal; }),
         h('p.disclose', { text: T('A few taps to your personal plan. The plan is a paid subscription that renews automatically; the holiday price is 50% off the first period. Results are game scores, not a medical test.',
           'Mit ein paar Tipps zu Ihrem pers\u00f6nlichen Plan. Der Plan ist ein kostenpflichtiges Abo mit automatischer Verl\u00e4ngerung; zum Feiertagspreis zahlen Sie im ersten Zeitraum 50 % weniger. Ergebnisse sind Spielwerte, kein medizinischer Test.') }),
@@ -1378,10 +1323,7 @@ S.copy = function (text, fallbackEl) {
 
   // 1 how often
   screens.push(function () {
-    var ad = S.angle();
-    var text = ad === 'focus' ? T('How often do you lose your train of thought?', 'Wie oft verlieren Sie den Faden?')
-      : ad === 'caregiver' ? T('And how often do your own things slip through?', 'Und wie oft gehen Ihre eigenen Dinge unter?')
-        : T('How often does something slip your mind?', 'Wie oft vergessen Sie etwas?');
+    var text = T('How often does something slip your mind?', 'Wie oft vergessen Sie etwas?');
     S.currentSpeech = text;
     return page({ back: back, bar: true }, q(text), single('often', A().often, [
       { v: 'rarely', t: T('Rarely', 'Selten') }, { v: 'week', t: T('A few times a week', 'Ein paar Mal pro Woche') },
@@ -1405,7 +1347,7 @@ S.copy = function (text, fallbackEl) {
     var line = T('A few minutes of brain games a day help you clear your head and keep memory and focus in shape.',
       'Ein paar Minuten Denkspiele am Tag helfen, den Kopf freizubekommen und Ged\u00e4chtnis und Konzentration in Form zu halten.');
     S.currentSpeech = title + ' ' + line;
-    var notes = (S.angle() === 'caregiver' ? CARE_NOTES : MEM_NOTES).slice(0, 5);
+    var notes = NOTES;
     var pos = [[4, 10], [66, 4], [0, 60], [72, 58], [36, -2]];
     var art = h('div.hero.clear-hero', notes.map(function (n, i) {
       return h('span.snote.fly.c' + (i % 3), { style: 'left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;--i:' + i + ';--dx:' + (pos[i][0] < 40 ? -1 : 1), text: L(n) });
@@ -3903,10 +3845,10 @@ S.SHOTS = {"en":{"today":"data:image/webp;base64,UklGRmZjAABXRUJQVlA4WAoAAAAgAAA
 (function () {
   var h = S.h;
   var FUNNEL_NOTES = [
-    'Landing = the ad. The page repeats the headline, picture and \u221250% sticker of the ad the person clicked (switch the ad below), and the first question is already on it: no "start the quiz" step. One tap = first answer.',
+    'Landing: one funnel for every ad. The main promise "Keep your brain in shape", the cloud and the \u221250% holiday sticker, and the first question is already on it: no "start the quiz" step. One tap = first answer.',
     'Pain, part 1: how often it happens. Plain everyday words, no illness, no diagnosis.',
     'Pain, part 2: how it feels. Names the emotion behind the ad (overload, annoyance) so the plan feels like an answer.',
-    'Relief: "it is not you, your head is just full". The sticky notes from the ad fly off the cloud. One sentence, no study numbers to read.',
+    'Relief: "it is not you, your head is just full". Sticky notes with everyday to-dos fly off the cloud. One sentence, no study numbers to read.',
     'Age: picks the starting level. Wide range (18 to 75+) so younger people from the ads are not turned away.',
     'Minutes per day: a small first commitment that shows up again on the paywall.',
     'Memory game, part 1: 5 words for 15 seconds. Value before payment, labelled "not a medical test".',
@@ -3947,16 +3889,15 @@ S.SHOTS = {"en":{"today":"data:image/webp;base64,UklGRmZjAABXRUJQVlA4WAoAAAAgAAA
     wrap.appendChild(h('button.pp-btn', { 'aria-expanded': String(S.panelOpen), onclick: function () { S.panelOpen = !S.panelOpen; S.renderPanel(); } }, S.svg(S.icons.sliders), 'Prototype'));
     if (S.panelOpen) {
       var seg = function (items) { return h('div.seg-tabs', items.map(function (it) { return h('button' + (it.on ? '.sel' : ''), { text: it.t, onclick: it.f }); })); };
+      var close = function () { S.panelOpen = false; S.renderPanel(); };
+      wrap.appendChild(h('div.pp-back', { onclick: close })); // phones: tap outside the panel to close it
       wrap.appendChild(h('div.pp', { role: 'dialog', 'aria-label': 'Prototype controls' },
-        h('h3', { text: 'Sharply prototype' }),
+        h('div.pp-head', h('h3', { text: 'Sharply prototype' }),
+          h('button.icon-btn.pp-x', { 'aria-label': 'Close', onclick: close }, S.svg(S.icons.close))),
         h('p.pp-note', { text: currentNote() }),
         h('span.pp-l', { text: 'Market' }),
         seg([{ t: 'US \u00b7 English \u00b7 $', on: st.market === 'US', f: function () { st.market = 'US'; S.save(); S.render(); } },
           { t: 'Germany \u00b7 Deutsch \u00b7 \u20ac', on: st.market === 'DE', f: function () { st.market = 'DE'; S.save(); S.render(); } }]),
-        h('span.pp-l', { text: 'Ad the person clicked' }),
-        seg(['main', 'memory', 'focus', 'caregiver'].map(function (k) {
-          return { t: S.ANGLES[k].label, on: S.angle() === k, f: function () { st.ad = k; S.save(); S.go('funnel', 0); } };
-        })),
         h('span.pp-l', { text: 'Go to' }),
         seg([{ t: 'Landing', f: function () { S.go('funnel', 0); } },
           { t: 'Memory game', f: function () { S.go('funnel', 6); } },
@@ -3975,10 +3916,13 @@ S.SHOTS = {"en":{"today":"data:image/webp;base64,UklGRmZjAABXRUJQVlA4WAoAAAAgAAA
           { t: 'Reminders from the cloud', f: function () { S.demoProfile(); if (!st.app.onboarded) { st.app.onboarded = true; } S.appScreen = null; st.app.tab = 'today'; S.go('app'); S.later(function () { S.showNudges && S.showNudges(); }, 300); } }]),
         h('span.pp-l', { text: 'Data' }),
         seg([{ t: 'Demo: 2 weeks', f: function () { S.fillDemo(); S.appScreen = null; st.app.tab = 'progress'; S.go('app'); } },
-          { t: 'Start over', f: function () { S.panelOpen = false; S.reset(); } }])));
+          { t: 'Start over', f: function () { S.panelOpen = false; S.reset(); } }]),
+        h('button.btn.block.pp-close', { text: 'Close', onclick: close })));
     }
     document.body.appendChild(wrap);
   };
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.panelOpen) { S.panelOpen = false; S.renderPanel(); } });
 
   function route() {
     var hash = (location.hash || '').slice(1);
@@ -3987,12 +3931,10 @@ S.SHOTS = {"en":{"today":"data:image/webp;base64,UklGRmZjAABXRUJQVlA4WAoAAAAgAAA
     else if (hash === 'app') { S.demoProfile(); S.appScreen = null; S.state.view = 'app'; }
     else if (hash === 'paywall') { demoAnswers(); S.state.view = 'sales'; }
     else if (hash === 'funnel') { S.state.view = 'funnel'; S.state.step = 0; }
-    else if (S.ANGLES[hash]) { S.state.ad = hash; S.state.view = 'funnel'; S.state.step = 0; }
     S.save();
     S.render();
   }
   S.state = S.load() || S.defaultState();
-  try { var q = new URLSearchParams(location.search).get('ad'); if (q && S.ANGLES[q]) { S.state.ad = q; S.state.view = 'funnel'; S.state.step = 0; } } catch (e) {}
   S.applyScale();
   route();
   window.addEventListener('hashchange', route);

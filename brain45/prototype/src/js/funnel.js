@@ -1,6 +1,6 @@
-/* ===== web funnel v7: the first screen repeats the ad the person clicked and asks the first question at once.
-   Then a few short questions about everyday memory and focus, a 5-word memory game, email and the plan.
-   11 screens, one idea per screen, nothing long to read. Ad angles: main, memory, focus, caregiver (#memory etc.). ===== */
+/* ===== web funnel v7: one funnel for every ad. The first screen gives the main promise, "Keep your brain in shape",
+   and asks the first question at once. Then a few short questions about everyday memory and focus, a 5-word memory game,
+   email and the plan. 11 screens, one idea per screen, nothing long to read. ===== */
 (function () {
   var h = S.h, T = function (en, de) { return S.T(en, de); };
   var A = function () {
@@ -43,61 +43,22 @@
   S.leverName = function (id) { var l = S.LEVERS[id]; return T(l.en, l.de); };
 
 
-  /* -------- ad angles: each landing repeats the headline, look and promise of one ad -------- */
-  var MEM_NOTES = [['Call mom', 'Mama anrufen'], ['Dentist Thu', 'Zahnarzt Do'], ['Where are my keys??', 'Wo sind meine Schlüssel??'],
-    ['Pay rent', 'Miete zahlen'], ['Why did I come in here?', 'Warum bin ich hier?'], ['Buy milk', 'Milch kaufen']];
-  var CARE_NOTES = [['Dad\'s pills', 'Papas Tabletten'], ['Pay bills', 'Rechnungen'], ['Kids pickup', 'Kinder abholen'],
-    ['Pharmacy', 'Apotheke'], ['Work call 9am', 'Call 9 Uhr'], ['Dad\'s dinner', 'Papas Essen']];
+  /* -------- landing: one funnel for every ad, with the main promise "Keep your brain in shape" -------- */
+  // everyday things on your mind: they fly off the cloud on the relief screen
+  var NOTES = [['Call mom', 'Mama anrufen'], ['Dentist Thu', 'Zahnarzt Do'], ['Where are my keys??', 'Wo sind meine Schlüssel??'],
+    ['Pay rent', 'Miete zahlen'], ['Why did I come in here?', 'Warum bin ich hier?']];
   var G = function (skill, goal) { return { skill: skill, goal: goal }; };
-  S.ANGLES = {
-    main: {
-      label: 'Keep your brain in shape', hero: 'sale', tag: ['Holiday brain sale', 'Feiertags-Sale'],
-      title: [['Keep your brain ', 'in shape'], ['Halten Sie Ihr Gehirn ', 'in Form']],
-      sub: ['Daily brain games for a sharper memory and a clearer head.', 'Tägliche Denkspiele für ein besseres Gedächtnis und einen klaren Kopf.'],
-      q: ['What would you like to improve first?', 'Was möchten Sie zuerst verbessern?'],
-      opts: [
-        { v: 'memory', t: ['Memory: names, lists, details', 'Gedächtnis: Namen, Listen, Details'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'focus', t: ['Focus and concentration', 'Fokus und Konzentration'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'speed', t: ['Thinking faster', 'Schneller denken'], g: G('logic', 'speed'), ic: 'logic' },
-        { v: 'words', t: ['Finding the right word', 'Das richtige Wort finden'], g: G('words', 'names'), ic: 'words' }]
-    },
-    memory: {
-      label: 'Too much on your mind?', hero: 'notes', notes: MEM_NOTES,
-      title: [['Too much ', 'on your mind?'], ['Zu viel ', 'im Kopf?']],
-      sub: ['Clear your head and remember more, with a few minutes of brain games a day.', 'Kopf frei und mehr behalten, mit ein paar Minuten Denkspielen am Tag.'],
-      q: ['What slips your mind most often?', 'Was vergessen Sie am häufigsten?'],
-      opts: [
-        { v: 'names', t: ['Names and faces', 'Namen und Gesichter'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'things', t: ['Where I put my keys or glasses', 'Wo Schlüssel oder Brille liegen'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'room', t: ['Why I walked into a room', 'Warum ich in einen Raum gegangen bin'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'todo', t: ['Appointments and to-dos', 'Termine und Erledigungen'], g: G('memory', 'names'), ic: 'memory' },
-        { v: 'word', t: ['The word on the tip of my tongue', 'Das Wort, das mir auf der Zunge liegt'], g: G('words', 'names'), ic: 'words' }]
-    },
-    focus: {
-      label: 'Focus mode: on', hero: 'toggle',
-      title: [['Focus mode: ', 'on'], ['Fokus-Modus: ', 'an']],
-      sub: ['Calm, quick brain games that train your concentration.', 'Ruhige, kurze Denkspiele, die Ihre Konzentration trainieren.'],
-      q: ['When is it hardest to stay focused?', 'Wann fällt Konzentration am schwersten?'],
-      opts: [
-        { v: 'reading', t: ['Reading a book or an article', 'Beim Lesen eines Buchs oder Artikels'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'talk', t: ['Long conversations or meetings', 'In langen Gesprächen oder Meetings'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'phone', t: ['When my phone keeps buzzing', 'Wenn das Handy ständig summt'], g: G('attention', 'focus'), ic: 'attention' },
-        { v: 'multi', t: ['Doing several things at once', 'Bei mehreren Dingen gleichzeitig'], g: G('logic', 'speed'), ic: 'logic' }]
-    },
-    caregiver: {
-      label: 'You remember everything for everyone', hero: 'notes', notes: CARE_NOTES,
-      title: [['You remember everything for everyone. ', 'Except yourself.'], ['Sie denken an alles für alle. ', 'Nur nicht an sich.']],
-      sub: ['10 minutes a day for a calmer, sharper mind.', '10 Minuten am Tag für einen ruhigeren, klareren Kopf.'],
-      q: ['Who do you keep track of things for?', 'Für wen behalten Sie alles im Blick?'],
-      opts: [
-        { v: 'parents', t: ['My parents', 'Meine Eltern'], g: G('memory', 'names'), ic: 'family' },
-        { v: 'kids', t: ['My kids or grandkids', 'Kinder oder Enkel'], g: G('memory', 'names'), ic: 'family' },
-        { v: 'work', t: ['My team at work', 'Mein Team bei der Arbeit'], g: G('attention', 'focus'), ic: 'family' },
-        { v: 'all', t: ['All of the above', 'Alle zusammen'], g: G('memory', 'names'), ic: 'family' }]
-    }
+  var LANDING = {
+    tag: ['Holiday brain sale', 'Feiertags-Sale'],
+    title: [['Keep your brain ', 'in shape'], ['Halten Sie Ihr Gehirn ', 'in Form']],
+    sub: ['Daily brain games for a sharper memory and a clearer head.', 'Tägliche Denkspiele für ein besseres Gedächtnis und einen klaren Kopf.'],
+    q: ['What would you like to improve first?', 'Was möchten Sie zuerst verbessern?'],
+    opts: [
+      { v: 'memory', t: ['Memory: names, lists, details', 'Gedächtnis: Namen, Listen, Details'], g: G('memory', 'names'), ic: 'memory' },
+      { v: 'focus', t: ['Focus and concentration', 'Fokus und Konzentration'], g: G('attention', 'focus'), ic: 'attention' },
+      { v: 'speed', t: ['Thinking faster', 'Schneller denken'], g: G('logic', 'speed'), ic: 'logic' },
+      { v: 'words', t: ['Finding the right word', 'Das richtige Wort finden'], g: G('words', 'names'), ic: 'words' }]
   };
-  S.angle = function () { return S.ANGLES[S.state.ad] ? S.state.ad : 'main'; };
-  function angle() { return S.ANGLES[S.angle()]; }
 
   /* -------- shared pieces -------- */
   function marked(before, mark, after) {
@@ -175,24 +136,12 @@
   function q(text, sub) { return [h('h1', { text: text }), sub ? h('p.q-sub', { text: sub }) : null]; }
   function cont(label, fn) { return h('button.btn.block.cta-in', { text: label || T('Continue', 'Weiter'), onclick: fn || next }); }
 
-  /* -------- hero art for the landing: the same picture idea as the ad -------- */
+  /* -------- hero art for the landing: the cloud with the holiday sale, as in the ads -------- */
   function saleNote() {
     return h('span.sale-note', h('b', { text: '−50%' }), h('small', { text: T('holiday price', 'Feiertagspreis') }));
   }
-  function heroArt(an) {
-    var m = S.mascot('hero-m');
-    if (an.hero === 'notes') {
-      var pos = [[0, 4, -8], [63, 0, 6], [0, 56, 5], [67, 36, -7], [31, -5, -2], [17, 82, 4]];
-      return h('div.hero.notes-hero', an.notes.map(function (n, i) {
-        return h('span.snote.c' + (i % 3), { style: 'left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;--r:' + pos[i][2] + 'deg;--i:' + i, text: L(n) });
-      }), m, saleNote());
-    }
-    if (an.hero === 'toggle') {
-      var sw = h('span.sw', { 'aria-hidden': 'true' }, h('i'));
-      S.later(function () { sw.classList.add('on'); }, S.reducedMotion() ? 0 : 650);
-      return h('div.hero.toggle-hero', m, h('div.fswitch', h('span', { text: T('Focus mode', 'Fokus-Modus') }), sw), saleNote());
-    }
-    return h('div.hero.sale-hero', h('span.ribbon', { text: L(an.tag) }), m, saleNote());
+  function heroArt() {
+    return h('div.hero.sale-hero', h('span.ribbon', { text: L(LANDING.tag) }), S.mascot('hero-m'), saleNote());
   }
 
   /* -------- word pools for the memory game -------- */
@@ -211,20 +160,20 @@
   /* -------- screens -------- */
   var screens = [];
 
-  // 0 landing = the ad + the first question (no "start the quiz" step)
+  // 0 landing = the main promise + the first question (no "start the quiz" step)
   screens.push(function () {
-    var an = angle(), a = A();
+    var an = LANDING, a = A();
     var title = L(an.title);
     S.currentSpeech = title.join('') + ' ' + L(an.sub) + ' ' + L(an.q);
     S.lastProgress = 0;
     return h('div.site', siteHeader({}), h('main.site-col.enter.landing',
-      heroArt(an),
+      heroArt(),
       h('h1.l-title', marked(title[0], title[1], '')),
       h('p.l-sub', { text: L(an.sub) }),
       h('div.fbody',
         h('h2.l-q', { text: L(an.q) }),
         single('first', a.first, an.opts.map(function (o) {
-          return { v: o.v, t: L(o.t), ic: o.ic === 'family' ? S.icons.family : S.skillIcons[o.ic], icStyle: o.ic === 'family' ? null : skillStyle(o.ic), g: o.g };
+          return { v: o.v, t: L(o.t), ic: S.skillIcons[o.ic], icStyle: skillStyle(o.ic), g: o.g };
         }), '', function (o) { a.goals = [o.g.skill]; a.goal = o.g.goal; }),
         h('p.disclose', { text: T('A few taps to your personal plan. The plan is a paid subscription that renews automatically; the holiday price is 50% off the first period. Results are game scores, not a medical test.',
           'Mit ein paar Tipps zu Ihrem persönlichen Plan. Der Plan ist ein kostenpflichtiges Abo mit automatischer Verlängerung; zum Feiertagspreis zahlen Sie im ersten Zeitraum 50 % weniger. Ergebnisse sind Spielwerte, kein medizinischer Test.') }),
@@ -233,10 +182,7 @@
 
   // 1 how often
   screens.push(function () {
-    var ad = S.angle();
-    var text = ad === 'focus' ? T('How often do you lose your train of thought?', 'Wie oft verlieren Sie den Faden?')
-      : ad === 'caregiver' ? T('And how often do your own things slip through?', 'Und wie oft gehen Ihre eigenen Dinge unter?')
-        : T('How often does something slip your mind?', 'Wie oft vergessen Sie etwas?');
+    var text = T('How often does something slip your mind?', 'Wie oft vergessen Sie etwas?');
     S.currentSpeech = text;
     return page({ back: back, bar: true }, q(text), single('often', A().often, [
       { v: 'rarely', t: T('Rarely', 'Selten') }, { v: 'week', t: T('A few times a week', 'Ein paar Mal pro Woche') },
@@ -260,7 +206,7 @@
     var line = T('A few minutes of brain games a day help you clear your head and keep memory and focus in shape.',
       'Ein paar Minuten Denkspiele am Tag helfen, den Kopf freizubekommen und Gedächtnis und Konzentration in Form zu halten.');
     S.currentSpeech = title + ' ' + line;
-    var notes = (S.angle() === 'caregiver' ? CARE_NOTES : MEM_NOTES).slice(0, 5);
+    var notes = NOTES;
     var pos = [[4, 10], [66, 4], [0, 60], [72, 58], [36, -2]];
     var art = h('div.hero.clear-hero', notes.map(function (n, i) {
       return h('span.snote.fly.c' + (i % 3), { style: 'left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;--i:' + i + ';--dx:' + (pos[i][0] < 40 ? -1 : 1), text: L(n) });

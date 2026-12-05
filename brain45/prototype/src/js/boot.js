@@ -2,10 +2,10 @@
 (function () {
   var h = S.h;
   var FUNNEL_NOTES = [
-    'Landing = the ad. The page repeats the headline, picture and −50% sticker of the ad the person clicked (switch the ad below), and the first question is already on it: no "start the quiz" step. One tap = first answer.',
+    'Landing: one funnel for every ad. The main promise "Keep your brain in shape", the cloud and the −50% holiday sticker, and the first question is already on it: no "start the quiz" step. One tap = first answer.',
     'Pain, part 1: how often it happens. Plain everyday words, no illness, no diagnosis.',
     'Pain, part 2: how it feels. Names the emotion behind the ad (overload, annoyance) so the plan feels like an answer.',
-    'Relief: "it is not you, your head is just full". The sticky notes from the ad fly off the cloud. One sentence, no study numbers to read.',
+    'Relief: "it is not you, your head is just full". Sticky notes with everyday to-dos fly off the cloud. One sentence, no study numbers to read.',
     'Age: picks the starting level. Wide range (18 to 75+) so younger people from the ads are not turned away.',
     'Minutes per day: a small first commitment that shows up again on the paywall.',
     'Memory game, part 1: 5 words for 15 seconds. Value before payment, labelled "not a medical test".',
@@ -46,16 +46,15 @@
     wrap.appendChild(h('button.pp-btn', { 'aria-expanded': String(S.panelOpen), onclick: function () { S.panelOpen = !S.panelOpen; S.renderPanel(); } }, S.svg(S.icons.sliders), 'Prototype'));
     if (S.panelOpen) {
       var seg = function (items) { return h('div.seg-tabs', items.map(function (it) { return h('button' + (it.on ? '.sel' : ''), { text: it.t, onclick: it.f }); })); };
+      var close = function () { S.panelOpen = false; S.renderPanel(); };
+      wrap.appendChild(h('div.pp-back', { onclick: close })); // phones: tap outside the panel to close it
       wrap.appendChild(h('div.pp', { role: 'dialog', 'aria-label': 'Prototype controls' },
-        h('h3', { text: 'Sharply prototype' }),
+        h('div.pp-head', h('h3', { text: 'Sharply prototype' }),
+          h('button.icon-btn.pp-x', { 'aria-label': 'Close', onclick: close }, S.svg(S.icons.close))),
         h('p.pp-note', { text: currentNote() }),
         h('span.pp-l', { text: 'Market' }),
         seg([{ t: 'US · English · $', on: st.market === 'US', f: function () { st.market = 'US'; S.save(); S.render(); } },
           { t: 'Germany · Deutsch · €', on: st.market === 'DE', f: function () { st.market = 'DE'; S.save(); S.render(); } }]),
-        h('span.pp-l', { text: 'Ad the person clicked' }),
-        seg(['main', 'memory', 'focus', 'caregiver'].map(function (k) {
-          return { t: S.ANGLES[k].label, on: S.angle() === k, f: function () { st.ad = k; S.save(); S.go('funnel', 0); } };
-        })),
         h('span.pp-l', { text: 'Go to' }),
         seg([{ t: 'Landing', f: function () { S.go('funnel', 0); } },
           { t: 'Memory game', f: function () { S.go('funnel', 6); } },
@@ -74,10 +73,13 @@
           { t: 'Reminders from the cloud', f: function () { S.demoProfile(); if (!st.app.onboarded) { st.app.onboarded = true; } S.appScreen = null; st.app.tab = 'today'; S.go('app'); S.later(function () { S.showNudges && S.showNudges(); }, 300); } }]),
         h('span.pp-l', { text: 'Data' }),
         seg([{ t: 'Demo: 2 weeks', f: function () { S.fillDemo(); S.appScreen = null; st.app.tab = 'progress'; S.go('app'); } },
-          { t: 'Start over', f: function () { S.panelOpen = false; S.reset(); } }])));
+          { t: 'Start over', f: function () { S.panelOpen = false; S.reset(); } }]),
+        h('button.btn.block.pp-close', { text: 'Close', onclick: close })));
     }
     document.body.appendChild(wrap);
   };
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.panelOpen) { S.panelOpen = false; S.renderPanel(); } });
 
   function route() {
     var hash = (location.hash || '').slice(1);
@@ -86,12 +88,10 @@
     else if (hash === 'app') { S.demoProfile(); S.appScreen = null; S.state.view = 'app'; }
     else if (hash === 'paywall') { demoAnswers(); S.state.view = 'sales'; }
     else if (hash === 'funnel') { S.state.view = 'funnel'; S.state.step = 0; }
-    else if (S.ANGLES[hash]) { S.state.ad = hash; S.state.view = 'funnel'; S.state.step = 0; }
     S.save();
     S.render();
   }
   S.state = S.load() || S.defaultState();
-  try { var q = new URLSearchParams(location.search).get('ad'); if (q && S.ANGLES[q]) { S.state.ad = q; S.state.view = 'funnel'; S.state.step = 0; } } catch (e) {}
   S.applyScale();
   route();
   window.addEventListener('hashchange', route);

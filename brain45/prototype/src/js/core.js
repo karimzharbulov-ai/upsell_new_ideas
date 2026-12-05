@@ -102,7 +102,6 @@ var STORE_KEY = 'sharply-proto-v7'; // v7: ad-led funnel, holiday code, cloud gu
 S.defaultState = function () {
   return {
     market: 'US',
-    ad: 'main',                  // which ad the person came from: main | memory | focus | caregiver
     scale: 1,
     view: 'funnel',
     step: 0,
