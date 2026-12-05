@@ -141,8 +141,8 @@
         h('div.fcard#plans',
           on ? h('div.promo-ok', S.svg(S.icons.check), h('span', h('b', { text: S.PROMO }), T(' applied: 50% off your first payment', ' aktiv: 50 % auf Ihre erste Zahlung'))) : null,
           plansWrap,
+          termsEl, // price and renewal terms right above the button: CA auto-renewal law, BGB 312j(2)
           h('button.btn.block.sale.big', { text: ctaLabel(), onclick: toCheckout }),
-          termsEl,
           h('p.pay-logos', S.svg(S.icons.lock), ' ', st.market === 'DE' ? 'SEPA · Apple Pay · PayPal · Karte' : 'Apple Pay · Google Pay · PayPal · Card')),
         h('button.link-btn', { onclick: faqSheet }, S.svg(S.icons.help), T('Questions? Read the answers', 'Fragen? Hier die Antworten')),
         h('p.disclose', { text: T('Sharply is a wellness app. It does not diagnose, treat or prevent any disease.', 'Sharply ist eine Wellness-App. Sie dient nicht der Diagnose, Behandlung oder Vorbeugung von Krankheiten.') })
