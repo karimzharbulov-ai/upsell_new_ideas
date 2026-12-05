@@ -246,6 +246,8 @@ body.is-site::before { content: ""; position: fixed; inset: 0 0 auto; height: en
 
 /* =========================== APP (phone) =========================== */
 body.is-app { height: 100%; overflow: hidden; }
+/* phones: the app is exactly one screen tall; only the middle (.app-body) scrolls, header and tab bar stay put */
+body.is-app #root { height: 100%; height: 100dvh; }
 .stage { height: 100%; display: flex; align-items: stretch; justify-content: center; gap: 2rem; }
 .phone { position: relative; width: 100%; height: 100%; background: var(--paper); overflow: hidden; display: flex; flex-direction: column; }
 .notes { display: none; }

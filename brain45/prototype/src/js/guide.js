@@ -83,10 +83,10 @@
     if (i >= steps.length) return finish();
     var step = steps[i], target = phone.querySelector(step.sel);
     if (!target) return S.startTour(i + 1);
-    var inBody = !!target.closest('.app-body');
-    try { if (inBody) target.scrollIntoView({ block: 'start' }); } catch (e) {}
-    var body = phone.querySelector('.app-body');
-    if (inBody && body && body.scrollTop > 0) body.scrollTop = Math.max(0, body.scrollTop - 80); // a little air above the target
+    // scroll only the app's middle part, never the page, so the header and the tab bar stay on screen
+    var body = target.closest('.app-body');
+    if (body) body.scrollTop = Math.max(0, body.scrollTop + target.getBoundingClientRect().top - body.getBoundingClientRect().top - 80);
+    var se = document.scrollingElement; if (se && se.scrollTop && innerWidth < 920) se.scrollTop = 0;
     var b = phone.getBoundingClientRect(), r = target.getBoundingClientRect(), pad = 6;
     var pr = { left: b.left + phone.clientLeft, top: b.top + phone.clientTop, width: phone.clientWidth, height: phone.clientHeight }; // inside the phone frame
     pr.bottom = pr.top + pr.height;
