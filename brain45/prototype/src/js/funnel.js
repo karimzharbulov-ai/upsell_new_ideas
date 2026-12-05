@@ -1,6 +1,6 @@
 /* ===== web funnel v7: one funnel for every ad. The first screen gives the main promise, "Keep your brain in shape",
    and asks the first question at once. Then a few short questions about everyday memory and focus, a 5-word memory game,
-   email and the plan. 11 screens, one idea per screen, nothing long to read. ===== */
+   first name, email and the plan. 12 screens, one idea per screen, nothing long to read. ===== */
 (function () {
   var h = S.h, T = function (en, de) { return S.T(en, de); };
   var A = function () {
@@ -8,7 +8,7 @@
     ['goals', 'matters', 'obstacles', 'plays'].forEach(function (k) { if (!Array.isArray(a[k])) a[k] = []; });
     return a;
   };
-  var LAST = 10; // the "building your plan" screen
+  var LAST = 11; // the "building your plan" screen
   var L = function (pair) { return T(pair[0], pair[1]); };
   S.reducedMotion = function () { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
@@ -319,9 +319,30 @@
       cont()]);
   });
 
-  // 9 email = the account (no password)
+  // 9 first name: the cloud and the app greet the person with it
   screens.push(function () {
-    S.currentSpeech = T('Where should we send your plan?', 'Wohin sollen wir Ihren Plan schicken?');
+    var title = T('What is your first name?', 'Wie ist Ihr Vorname?');
+    S.currentSpeech = title;
+    var err = h('p.err', { role: 'alert' });
+    var inp = h('input.input#fname', { type: 'text', autocomplete: 'given-name', autocapitalize: 'words', spellcheck: 'false', maxlength: '30',
+      placeholder: T('For example, Mary', 'Zum Beispiel Maria'), value: A().name || '' });
+    inp.addEventListener('input', function () { err.textContent = ''; });
+    var form = h('form.stack', { novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var v = inp.value.replace(/\s+/g, ' ').trim();
+      if (!v) { err.textContent = T('Please type your first name.', 'Bitte geben Sie Ihren Vornamen ein.'); inp.focus(); return; }
+      A().name = v.charAt(0).toUpperCase() + v.slice(1); S.save(); next();
+    } },
+    h('div.field', h('label', { for: 'fname', text: T('First name', 'Vorname') }), inp, err),
+    h('button.btn.block', { type: 'submit', text: T('Continue', 'Weiter') }));
+    return page({ back: back, bar: true }, q(title, T('So ' + S.GUIDE_NAME + ' knows what to call you in the app.', 'Damit ' + S.GUIDE_NAME + ' Sie in der App mit Namen ansprechen kann.')), form);
+  });
+
+  // 10 email = the account (no password)
+  screens.push(function () {
+    var nm = A().name;
+    var title = nm ? T(nm + ', where should we send your plan?', nm + ', wohin sollen wir Ihren Plan schicken?') : T('Where should we send your plan?', 'Wohin sollen wir Ihren Plan schicken?');
+    S.currentSpeech = title;
     var err = h('p.err', { role: 'alert' });
     var hint = h('button.typo', { type: 'button', hidden: true });
     var inp = h('input.input#email', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: T('name@example.com', 'name@beispiel.de'), value: A().email || '' });
@@ -347,10 +368,10 @@
       T('No password to remember: the app signs you in with a link or a code we email you.', 'Kein Passwort nötig: Die App meldet Sie per Link oder per Code aus einer E-Mail an.'))),
     h('button.btn.block', { type: 'submit', text: T('Continue', 'Weiter') }),
     h('p.disclose', { text: T('We never sell or share your email.', 'Wir verkaufen oder teilen Ihre E-Mail nie.') }));
-    return page({ back: back, bar: true }, q(T('Where should we send your plan?', 'Wohin sollen wir Ihren Plan schicken?')), form);
+    return page({ back: back, bar: true }, q(title), form);
   });
 
-  // 10 building the plan (a short wait with a ring that fills)
+  // 11 building the plan (a short wait with a ring that fills)
   screens.push(function () {
     S.currentSpeech = T('Building your plan.', 'Ihr Plan wird erstellt.');
     var a = A();

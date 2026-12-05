@@ -11,6 +11,7 @@
     'Memory game, part 1: 5 words for 15 seconds. Value before payment, labelled "not a medical test".',
     'Memory game, part 2: pick the 5 words out of 10.',
     'Starting score: the same number becomes the start of the progress chart in the app.',
+    'First name: one field, nothing else. From here on the funnel and the app talk to the person by name: the email screen, the paywall ("Mary, your ideal plan is ready") and the cloud ("Hi Mary, I\'m Cloudy").',
     'Email = the account. We say it right here: "this is also your login, no password". A typo check (gmial.com → gmail.com) prevents locked-out buyers.',
     'Building the plan: a 3-second ring raises perceived value, then the paywall.'
   ];

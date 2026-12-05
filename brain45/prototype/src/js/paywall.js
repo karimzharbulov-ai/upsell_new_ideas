@@ -128,7 +128,7 @@
       S.offerBar(),
       h('main.site-col.enter',
         h('div.guide', S.mascot(), h('div.bubble',
-          h('p.eyebrow', { text: T('Your ideal plan is ready', 'Ihr idealer Plan ist fertig') }),
+          h('p.eyebrow', { text: a.name ? T(a.name + ', your ideal plan is ready', a.name + ', Ihr idealer Plan ist fertig') : T('Your ideal plan is ready', 'Ihr idealer Plan ist fertig') }),
           h('h1', { text: S.T(title[0], title[1]) }))),
         h('div.fcard.plan-card',
           h('div.pc-row', h('span.pc-ic', { style: { background: 'var(--' + { memory: 'mem', words: 'wrd', logic: 'lgc', attention: 'att' }[skill] + '-t)', color: 'var(--' + { memory: 'mem', words: 'wrd', logic: 'lgc', attention: 'att' }[skill] + ')' } }, S.svg(S.skillIcons[skill])),
