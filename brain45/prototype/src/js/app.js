@@ -504,7 +504,7 @@
         sub.status === 'cancelled' ? h('button.btn.block', { text: T('Restart my plan', 'Plan wieder starten'), onclick: function () { sub.status = 'active'; S.save(); S.render(); } }) : null,
         sub.status === 'paused' ? h('button.btn.block', { text: T('Resume now', 'Jetzt fortsetzen'), onclick: function () { sub.status = 'active'; S.save(); S.render(); } }) : null,
         sub.status === 'past_due' ? h('button.btn.block', { text: T('Update payment method', 'Zahlungsart aktualisieren'), onclick: updatePayment }) : null,
-        h('p.small.muted', { text: (function () { var d = sub.plan === 'w12' ? 7 : 3; return T('We email you ' + d + ' days before every charge and send a receipt with a cancel link after it. On your bank statement: SHARPLY.APP', 'Wir schreiben Ihnen ' + d + ' Tage vor jeder Abbuchung und schicken danach eine Quittung mit Kündigungslink. Auf dem Kontoauszug: SHARPLY.APP'); })() })),
+        h('p.small.muted', { text: (function () { var d = 7; return T('We email you ' + d + ' days before every charge and send a receipt with a cancel link after it. On your bank statement: SHARPLY.APP', 'Wir schreiben Ihnen ' + d + ' Tage vor jeder Abbuchung und schicken danach eine Quittung mit Kündigungslink. Auf dem Kontoauszug: SHARPLY.APP'); })() })),
       h('div.proto',
         h('b', { text: T('Prototype controls', 'Prototyp-Steuerung') }),
         h('button.btn.sm.ghost', { text: T('Simulate a failed renewal', 'Fehlgeschlagene Verlängerung simulieren'), onclick: function () { sub.status = 'past_due'; S.save(); st.app.tab = 'today'; S.appScreen = null; S.render(); } }),

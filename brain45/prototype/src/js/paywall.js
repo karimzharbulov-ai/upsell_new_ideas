@@ -6,7 +6,7 @@
   var h = S.h, T = function (en, de) { return S.T(en, de); };
 
   var PLAN = {
-    m1: { weeks: 365.25 / 12 / 7, remind: 3, en: '1-month plan', de: '1-Monats-Plan', per: { en: '1 month', de: '1 Monat' }, every: { en: 'every month', de: 'monatlich' }, first: { en: 'first month', de: 'erster Monat' } },
+    m1: { weeks: 365.25 / 12 / 7, remind: 7, en: '1-month plan', de: '1-Monats-Plan', per: { en: '1 month', de: '1 Monat' }, every: { en: 'every month', de: 'monatlich' }, first: { en: 'first month', de: 'erster Monat' } },
     w12: { weeks: 12, remind: 7, en: '12-week plan', de: '12-Wochen-Plan', per: { en: '12 weeks', de: '12 Wochen' }, every: { en: 'every 12 weeks', de: 'alle 12 Wochen' }, first: { en: 'first 12 weeks', de: 'erste 12 Wochen' } }
   };
   var ORDER = ['m1', 'w12'];
@@ -283,7 +283,7 @@
           h('div.field', h('label', { for: 'iban-name', text: 'Kontoinhaber/in' }), inp('input.input#iban-name', { autocomplete: 'off', value: st.answers.name || '' })),
           h('div.field', h('label', { for: 'iban', text: 'IBAN' }), inp('input.input#iban', { autocomplete: 'off', placeholder: 'DE•• •••• •••• •••• •••• ••' })),
           errFor('iban'),
-          h('p.terms', { text: 'SEPA-Lastschriftmandat: Ich ermächtige Sharply (Gläubiger-ID DE98ZZZ09999999999, Beispiel), Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Die Vorabankündigung kommt spätestens 3 Tage vor jeder Abbuchung per E-Mail. Ich kann innerhalb von acht Wochen ab Belastung die Erstattung des Betrags verlangen.' })]);
+          h('p.terms', { text: 'SEPA-Lastschriftmandat: Ich ermächtige Sharply (Gläubiger-ID DE98ZZZ09999999999, Beispiel), Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Die Vorabankündigung kommt spätestens 7 Tage vor jeder Abbuchung per E-Mail. Ich kann innerhalb von acht Wochen ab Belastung die Erstattung des Betrags verlangen.' })]);
       } else {
         var label = { applepay: 'Apple Pay', googlepay: 'Google Pay', paypal: 'PayPal' }[m];
         S.append(detail, [h('p.muted.small', { text: T('You will confirm the payment in ' + label + '.', 'Sie bestätigen die Zahlung in ' + label + '.') })]);
@@ -396,7 +396,7 @@
           h('p.small.muted', { text: T('(Prototype: example code)', '(Prototyp: Beispielcode)') }))),
         h('button.btn.block.soft', { text: T('No smartphone? Continue in the browser', 'Kein Smartphone? Im Browser weiter'), onclick: openApp }),
         h('p.disclose', { text: (function () {
-          var nxt = sub.renews ? S.fmtDate(new Date(sub.renews + 'T12:00:00')) : '–', d = PLAN[sub.plan] ? PLAN[sub.plan].remind : 3;
+          var nxt = sub.renews ? S.fmtDate(new Date(sub.renews + 'T12:00:00')) : '–', d = PLAN[sub.plan] ? PLAN[sub.plan].remind : 7;
           return T('Paid ' + S.money(sub.paid || 0) + (sub.promo ? ' with code ' + sub.promo : '') + ' via ' + S.methodName(sub.method) + '. Next charge: ' + S.money(sub.price || 0) + ' on ' + nxt + '; we email you ' + d + ' days before. Receipt with a cancel link sent to ' + a.email + '. On your bank statement: SHARPLY.APP.',
             'Bezahlt: ' + S.money(sub.paid || 0) + (sub.promo ? ' mit Code ' + sub.promo : '') + ' per ' + S.methodName(sub.method) + '. Nächste Abbuchung: ' + S.money(sub.price || 0) + ' am ' + nxt + '; wir erinnern Sie ' + d + ' Tage vorher. Quittung mit Kündigungslink an ' + a.email + '. Auf dem Kontoauszug: SHARPLY.APP.');
         })() }))));

@@ -170,7 +170,7 @@
 
   /* ---------------- 5. reminders (shown as a lock screen) ----------------
      Rules: at most one a day, at the time the person chose, never at night; "streak at risk" only if today's games
-     are not done by the evening; the renewal heads-up is the billing email rule (3 days before) in the app too. */
+     are not done by the evening; the renewal heads-up is the billing email rule (7 days before) in the app too. */
   S.showNudges = function () {
     var phone = document.querySelector('.phone'); if (!phone) return;
     var st = S.state, a = st.answers, d = S.ensureDaily(), sk = Math.max(5, S.streakNow().count);
@@ -181,7 +181,7 @@
       ['19:30', T('Your ' + sk + '-day streak is waiting. One short game keeps it going.', 'Ihre Serie von ' + sk + ' Tagen wartet. Ein kurzes Spiel hält sie am Laufen.'), 'today'],
       [T('Yesterday', 'Gestern'), T('You missed a day, so I used your saved rest day. Your streak is safe: ' + sk + ' days.', 'Sie haben einen Tag verpasst, ich habe Ihren Ruhetag genutzt. Ihre Serie ist sicher: ' + sk + ' Tage.'), 'today'],
       [T('Sunday', 'Sonntag'), T('Your week: 6 of 7 days, memory up 4 points. Want to tell Anna?', 'Ihre Woche: 6 von 7 Tagen, Gedächtnis +4 Punkte. Anna Bescheid geben?'), 'progress'],
-      [T('3 days before renewal', '3 Tage vor Verlängerung'), T('Heads-up: your plan renews on ' + renew + ' at ' + S.money(st.sub ? st.sub.price : 19.99) + '. Nothing to do if you want to continue.', 'Hinweis: Ihr Plan verlängert sich am ' + renew + ' für ' + S.money(st.sub ? st.sub.price : 19.99) + '. Wenn Sie weitermachen möchten, müssen Sie nichts tun.'), 'settings']
+      [T('7 days before renewal', '7 Tage vor Verlängerung'), T('Heads-up: your plan renews on ' + renew + ' at ' + S.money(st.sub ? st.sub.price : 19.99) + '. Nothing to do if you want to continue.', 'Hinweis: Ihr Plan verlängert sich am ' + renew + ' für ' + S.money(st.sub ? st.sub.price : 19.99) + '. Wenn Sie weitermachen möchten, müssen Sie nichts tun.'), 'settings']
     ];
     var now = new Date();
     var clock = (now.getHours() < 10 ? '0' : '') + now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
